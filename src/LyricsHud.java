@@ -71,7 +71,7 @@ final class LyricsHud {
     final Cinematic director=new Cinematic();
     private Track preview;
     private long previewUntil;
-    private Object lastPlayer, perspective;
+    private Object lastPlayer, perspective, lastVehicle;
     Track screenTrack() { return preview!=null ? preview : playing(); }
 
     void preview(Minecraft mc) {
@@ -86,18 +86,25 @@ final class LyricsHud {
 
     private void rememberPosition(Minecraft mc) {
         var p=mc.player;
+        lastVehicle=p.getVehicle();
         lastX=p.getX(); lastY=p.getY(); lastZ=p.getZ();
         lastYaw=p.getYRot(); lastPitch=p.getXRot();
+    }
+
+    // Seats can be vehicles. Compare with the idle anchor so slow travel also resets the timer.
+    static boolean activeMotion(Object previous,Object vehicle,double dx,double dy,double dz,float yaw,float pitch) {
+        return previous!=vehicle || Math.abs(dx)+Math.abs(dy)+Math.abs(dz)>.001 || yaw!=0 || pitch!=0;
     }
 
     void tick(Minecraft mc) {
         var player=mc.player;
         boolean changed=lastPlayer!=player || perspective!=mc.options.getCameraType();
-        boolean moved=player!=null && (Math.abs(player.getX()-lastX)+Math.abs(player.getY()-lastY)+Math.abs(player.getZ()-lastZ)>.001
-                || player.getYRot()!=lastYaw || player.getXRot()!=lastPitch);
+        boolean moved=player!=null && activeMotion(lastVehicle,player.getVehicle(),
+                player.getX()-lastX,player.getY()-lastY,player.getZ()-lastZ,
+                player.getYRot()-lastYaw,player.getXRot()-lastPitch);
         lastPlayer=player;
         perspective=mc.options.getCameraType();
-        if (player!=null) rememberPosition(mc);
+        if (player!=null && (changed || moved)) rememberPosition(mc);
         var playing=playing();
         overlay.announce(playing);
         boolean safe=!changed && !moved && !posing && Cinematic.eligible(mc);

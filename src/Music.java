@@ -114,6 +114,8 @@ public final class Music {
     }
     record Catalog(List<Local> tracks, List<Area> areas, Boolean streaming, String engine) {}
     record QueueItem(String title, String artist, String localId, String videoId, String duration, int durationSec, boolean live) {
+        boolean pending() { return localId==null && videoId==null; }
+        String cacheKey() { return title.length()+":"+title+artist; }
         boolean muzo() { return videoId!=null && videoId.startsWith("mz_") && videoId.length()>36; }
         boolean isStream() { return videoId != null && !videoId.isBlank(); }
         String label() {
@@ -259,10 +261,13 @@ public final class Music {
         Map<String,String> lyrics=new LinkedHashMap<>();
         /** The source of lyrics the listener picked for single songs, by song key. */
         Map<String,String> sources=new LinkedHashMap<>();
+        Map<String,QueueItem> spotify=new LinkedHashMap<>();
         Library() { playlists.put("Favorit",new ArrayList<>()); }
         /** Files of older versions lack the newer parts. */
         void repair() {
             playlists.putIfAbsent("Favorit",new ArrayList<>());
+            if (spotify==null) spotify=new LinkedHashMap<>();
+            spotify.values().removeIf(v->v==null || v.videoId==null || !VIDEO_ID.matcher(v.videoId).matches());
             if (plays==null) plays=new LinkedHashMap<>();
             if (kept==null) kept=new ArrayList<>();
             if (offsets==null) offsets=new LinkedHashMap<>();
@@ -362,7 +367,7 @@ public final class Music {
         Thread.startVirtualThread(()->{
             try {
                 var batch=PlaylistImport.fetch(source);
-                Minecraft.getInstance().execute(()->collectSongs(batch,new ArrayList<>(),0,target,session));
+                Minecraft.getInstance().execute(()->collectSongs(batch,target,session));
             } catch (Exception error) {
                 Minecraft.getInstance().execute(()->{
                     importStatus="";
@@ -372,36 +377,68 @@ public final class Music {
         });
     }
 
-    private void collectSongs(PlaylistImport.Batch batch,List<QueueItem> items,int index,Library target,int session) {
+    private final SpotifyMatches matches=new SpotifyMatches(this::lookup,this::matched);
+    private int waitingMatch=-1, dirtyMatches;
+    private void resetMatches() {
+        if (dirtyMatches>0) saveLibrary();
+        dirtyMatches=0;
+        waitingMatch=-1;
+        matches.reset();
+    }
+
+    private void matched(QueueItem original,QueueItem result) {
+        if (result!=null) {
+            library.spotify.put(original.cacheKey(),result);
+            while (library.spotify.size()>2000) library.spotify.remove(library.spotify.keySet().iterator().next());
+            for (var songs:library.playlists.values()) Collections.replaceAll(songs,original,result);
+            if (personal) Collections.replaceAll(queue,original,result);
+            dirtyMatches++;
+        }
+        if (dirtyMatches>=10 || (dirtyMatches>0 && !matches.busy())) {
+            saveLibrary();
+            dirtyMatches=0;
+        }
+        if (waitingMatch!=generation || !personal) return;
+        if (result!=null && result.equals(current())) play(index);
+        else if (result==null && original.equals(current())) {
+            msg("Tidak ditemukan: "+original.title);
+            int next=index+1;
+            while (next<queue.size() && matches.failed(queue.get(next))) next++;
+            if (next<queue.size()) play(next);
+            else stop();
+        }
+    }
+
+    String playlistInfo(List<QueueItem> songs) {
+        int pending=0, failed=0;
+        for (var song:songs) if (song.pending()) {
+            if (matches.failed(song)) failed++;
+            else pending++;
+        }
+        return songs.size()+" lagu"+(pending>0?" · "+pending+" menunggu":"")
+            +(failed>0?" · "+failed+" belum cocok":"");
+    }
+    String matchStatus(QueueItem item) { return matches.failed(item)?"Ulang":"…"; }
+
+    private void collectSongs(PlaylistImport.Batch batch,Library target,int session) {
+        importStatus="";
         if (session!=request || target!=library) {
-            importStatus="";
             msg("Koneksi berubah. Silakan impor ulang.");
             return;
         }
-        int total=batch.songs().size();
-        for (int i=index;i<total;i++) {
-            var song=batch.songs().get(i);
-            if (song.video()!=null) {
-                items.add(new QueueItem(song.title(),song.artist(),null,song.video(),"",0,false));
-                continue;
-            }
-            int next=i+1;
-            importStatus="Mencocokkan Spotify "+next+" / "+total;
-            lookup(song.title()+" "+song.artist(),results->{
-                QueueItem found=PlaylistImport.match(song,results);
-                if (found!=null) items.add(found);
-                collectSongs(batch,items,next,target,session);
-            });
-            return;
+        var items=new ArrayList<QueueItem>();
+        for (var song:batch.songs()) {
+            var item=new QueueItem(song.title(),song.artist(),null,song.video(),"",0,false);
+            items.add(item.pending()?target.spotify.getOrDefault(item.cacheKey(),item):item);
         }
-        importStatus="";
-        if (items.isEmpty()) { msg("Tidak ada lagu yang cocok di katalog."); return; }
+        if (items.isEmpty()) { msg("Playlist kosong."); return; }
         String name=batch.name();
         for (int n=2;target.playlists.containsKey(name);n++) name=batch.name()+" ("+n+")";
         target.playlists.put(name,items);
         if (!writeLibrary()) { target.playlists.remove(name); return; }
         importedName=name;
-        msg("Diimpor "+items.size()+" dari "+total+" lagu terbaca · "+name);
+        msg("Diimpor "+items.size()+" lagu · "+name);
+        matches.enqueue(items);
     }
 
     void lookup(String term,java.util.function.Consumer<List<QueueItem>> callback) {
@@ -582,6 +619,7 @@ public final class Music {
     }
 
     private void load() {
+        resetMatches();
         int token = ++request;
         try {
             Path file = urlConfigFile();
@@ -622,6 +660,7 @@ public final class Music {
                 catch (java.io.IOException e) { msg("Kunci host zona tidak bisa dibaca."); }
                 Covers.addonBase = url;
                 catalog = data;
+                if (canStream()) for (var songs:library.playlists.values()) matches.enqueue(songs);
                 zones = List.copyOf(data.areas);
                 partyRevision = -1;
                 partyVideoId = "";
@@ -775,6 +814,7 @@ public final class Music {
         remember(lyricsHud.playing());
         if (mc.player == null || mc.level == null || mc.getCurrentServer() == null) {
             if (connected) {
+                resetMatches();
                 ++request;
                 stop();
                 audio.cache.clear();
@@ -956,6 +996,16 @@ public final class Music {
         partyRetryAt=0;
         waitingNext=false;
         loadingRadio=-1;
+        waitingMatch=-1;
+        if (song.pending()) {
+            audio.stop();
+            lyricsHud.clear();
+            if (!personal || !canStream()) { msg("Katalog musik belum tersedia."); return; }
+            waitingMatch=token;
+            msg("Mencocokkan "+song.title+"…");
+            matches.prioritize(song);
+            return;
+        }
         boolean shared = song.isStream() && !song.live && (isParty || timedZone());
         if (shared) lastCorrection=System.nanoTime()/1000000;
         long from = song.isStream() && !song.live && startMs>=1500 ? Math.min(startMs,36000000L) : 0;

@@ -776,7 +776,7 @@ final class MusicPanel extends Screen {
             return;
         }
         List<QueueItem> songs=playlist();
-        title(g,selected,songs.size()+" lagu");
+        title(g,selected,music.playlistInfo(songs));
         if (songs.isEmpty()) {
             label(g,"Playlist ini masih kosong. Tekan + di samping lagu untuk menyimpannya.",cx,y+dp(92),cw,BODY,SUB);
             button(g,"Cari lagu",cx,y+dp(114),true,()->go(SEARCH));
@@ -817,7 +817,7 @@ final class MusicPanel extends Screen {
             int tx=left+cover+dp(14), end=cx+cw;
             boolean kept=saved.contains(song);
             iconButton(g,kept?"check":"plus",end-dp(12),mid,16,kept?ACCENT:SUB,()->toggle(song));
-            String time=song.live()?"LIVE":song.duration()==null?"":song.duration();
+            String time=song.pending()?music.matchStatus(song):song.live()?"LIVE":song.duration()==null?"":song.duration();
             float tw=Ui.width(time,SMALL);
             text(g,time,end-dp(40)-tw,middle(mid,SMALL),SMALL,FAINT);
             int room=end-dp(56)-dp(40)-tx;

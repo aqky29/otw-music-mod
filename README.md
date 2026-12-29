@@ -1,4 +1,4 @@
-# OTW Music v1.0.3 · Impor playlist
+# OTW Music v1.0.4 · Playlist Spotify dan AFK saat duduk
 
 Mod client untuk Minecraft Java 26.3 dan 26.4 dengan Java 25. Unduh **satu** JAR sesuai loader profil Minecraft yang kamu pakai.
 
@@ -11,15 +11,17 @@ Tutup game, ganti JAR OTW Music lama di folder `mods` profil yang dipakai, lalu 
 
 ## Impor playlist Spotify dan YouTube Music
 
-Di `/music`, klik **+** di samping **Playlist kamu**. Tempel tautan publik dari `open.spotify.com/playlist/…` atau `music.youtube.com/playlist?list=…`, lalu tekan **Impor**. Biarkan koneksi musik aktif sampai selesai. Daftar baru disimpan di perangkat dan dibuka otomatis jika formulir masih aktif. Nama yang sama mendapat akhiran angka.
+Di `/music`, klik **+** di samping **Playlist kamu**. Tempel tautan publik dari `open.spotify.com/playlist/…` atau `music.youtube.com/playlist?list=…`, lalu tekan **Impor**. Daftar baru disimpan di perangkat dan dibuka otomatis jika formulir masih aktif. Nama yang sama mendapat akhiran angka.
 
 - Mod membaca hingga 100 lagu dari halaman pertama yang tersedia. Playlist privat, tautan pendek Spotify, dan daftar personal yang memerlukan login belum didukung.
-- Spotify memakai judul dan artis untuk mencari padanan di katalog OTW. Lagu yang tidak cocok dilewati dan versi yang dipilih bisa berbeda. YouTube Music memakai ID video langsung.
+- Playlist Spotify langsung muncul setelah daftar lagu terbaca. Kamu bisa menutup panel sambil bermain. Mod mencari padanan judul dan artis di katalog OTW dengan tiga pencarian latar belakang dan satu jalur prioritas untuk lagu yang kamu pilih. Versi lagu bisa berbeda. Hasil yang cocok disimpan di perangkat untuk impor berikutnya. Klik lagu bertanda **Ulang** untuk mencoba lagi. Pencocokan yang tertunda dilanjutkan saat terhubung kembali. YouTube Music memakai ID video langsung.
 - Angka hasil impor menghitung lagu yang terbaca dari halaman publik. Jumlahnya bisa lebih kecil daripada isi playlist asli. Impor tidak menyinkronkan perubahan berikutnya.
 
 [Kode sumber klien dan panduan build](src/)
 
 ## AFK Cinematic · Panorama
+
+AFK Cinematic kini bisa aktif saat duduk diam, termasuk pada kursi yang menggunakan entitas tunggangan. Naik, turun, bergerak, atau menoleh akan mengulang waktu tunggu. Pastikan musik sedang diputar, panel tertutup, dan **Lirik layar penuh saat diam** aktif.
 
 Buka `/music` → **Tampilan → Lainnya → AFK Cinematic**. Aktifkan **Lirik layar penuh saat diam** dan **Kamera otomatis**, lalu pilih **Panorama** di **Gaya kamera**. Klik **Preview 30 dtk** untuk mencoba. Jika belum ada lagu dengan lirik tersinkron, pratinjau memakai lirik contoh.
 

@@ -19,6 +19,14 @@ public class PanelTest {
     private static MouseButtonEvent mouse(double x,double y,int button) { return new MouseButtonEvent(x,y,new MouseButtonInfo(button,0)); }
 
     public static void main(String[] args) throws Exception {
+        Object seat=new Object();
+        assert !LyricsHud.activeMotion(seat,seat,0,0,0,0,0);
+        assert !LyricsHud.activeMotion(null,null,0,0,0,0,0);
+        assert LyricsHud.activeMotion(null,seat,0,0,0,0,0);
+        assert LyricsHud.activeMotion(seat,null,0,0,0,0,0);
+        assert LyricsHud.activeMotion(seat,seat,.002,0,0,0,0);
+        assert LyricsHud.activeMotion(seat,seat,0,0,0,1,0);
+        System.out.println("Stationary seat, mount, dismount, movement and rotation OK");
         var music=new Music();
         music.lyricsHud.looks.style.uiSounds=false; // the stub has no sounds
         var prefs=Music.class.getDeclaredField("preferences");
@@ -132,14 +140,67 @@ public class PanelTest {
         lib.setAccessible(true);
         var file=java.nio.file.Files.createTempFile("playlist", ".json");
         lib.set(music,file);
-        var collect=Music.class.getDeclaredMethod("collectSongs",PlaylistImport.Batch.class,List.class,int.class,Music.Library.class,int.class);
+        var collect=Music.class.getDeclaredMethod("collectSongs",PlaylistImport.Batch.class,Music.Library.class,int.class);
         collect.setAccessible(true);
         var batch=new PlaylistImport.Batch("Malam minggu",List.of(
             new PlaylistImport.Song("A","B","01234567890"),new PlaylistImport.Song("C","D","12345678901")));
-        collect.invoke(music,batch,new java.util.ArrayList<Music.QueueItem>(),0,music.library,0);
+        collect.invoke(music,batch,music.library,0);
         assert music.library.playlists.get("Malam minggu").isEmpty();
         var stored=new com.google.gson.Gson().fromJson(java.nio.file.Files.readString(file),Music.Library.class);
         assert stored.playlists.get("Malam minggu (2)").stream().map(Music.QueueItem::title).toList().equals(List.of("A","C"));
+        var scheduler=Music.class.getDeclaredField("matches");
+        scheduler.setAccessible(true);
+        var onMatch=Music.class.getDeclaredMethod("matched",Music.QueueItem.class,Music.QueueItem.class);
+        onMatch.setAccessible(true);
+        var tasks=new java.util.LinkedHashMap<String,java.util.function.Consumer<List<Music.QueueItem>>>();
+        var pool=new SpotifyMatches(tasks::put,(original,found)->{
+            try { onMatch.invoke(music,original,found); } catch(Exception e) { throw new AssertionError(e); }
+        });
+        scheduler.set(music,pool);
+        var songs=new java.util.ArrayList<PlaylistImport.Song>();
+        for(int i=1;i<=100;i++) songs.add(new PlaylistImport.Song("Title "+i,"Artist",null));
+        var spotify=new PlaylistImport.Batch("Instant",songs);
+        collect.invoke(music,spotify,music.library,0);
+        var instant=music.library.playlists.get("Instant");
+        assert instant.size()==100 && instant.stream().allMatch(Music.QueueItem::pending);
+        assert tasks.size()==3;
+        var base=Music.class.getDeclaredField("base");
+        base.setAccessible(true);
+        var catalog=Music.class.getDeclaredField("catalog");
+        catalog.setAccessible(true);
+        base.set(music,"http://localhost");
+        catalog.set(music,new Music.Catalog(List.of(),List.of(),true,"test"));
+        music.playList(instant,99);
+        music.playList(instant,99);
+        assert music.current().equals(instant.getLast());
+        assert tasks.size()==4 && tasks.containsKey("Title 100 Artist");
+        var stop=Music.class.getDeclaredMethod("stop");
+        stop.setAccessible(true);
+        stop.invoke(music);
+        base.set(music,null);
+        catalog.set(music,null);
+        for(int i=100;i>=1;i--) {
+            int n=i==100?100:100-i;
+            var found=new Music.QueueItem("Title "+n,"Artist",null,String.format(java.util.Locale.ROOT,"%011d",n),"",0,false);
+            tasks.remove("Title "+n+" Artist").accept(List.of(found));
+            assert instant.get(n-1).equals(found) && tasks.size()<=3;
+        }
+        assert !pool.busy() && tasks.isEmpty() && music.current()==null;
+        var savedCache=new com.google.gson.Gson().fromJson(java.nio.file.Files.readString(file),Music.Library.class);
+        assert savedCache.spotify.size()==100;
+        music.library.spotify=savedCache.spotify;
+        collect.invoke(music,spotify,music.library,0);
+        assert tasks.isEmpty() && instant.equals(music.library.playlists.get("Instant (2)"));
+        var unknown=new Music.QueueItem("Other","Artist",null,null,"",0,false);
+        pool.enqueue(List.of(unknown,unknown));
+        tasks.remove("Other Artist").accept(List.of());
+        assert pool.failed(unknown);
+        pool.prioritize(unknown);
+        var late=tasks.remove("Other Artist");
+        pool.reset();
+        late.accept(List.of());
+        assert !pool.failed(unknown) && !pool.busy();
+        System.out.println("100 instant rows, priority, ordering, cache reload, retry and stale responses OK");
         java.nio.file.Files.delete(file);
         lib.set(music,null);
         System.out.println("Import order, persistence and duplicate names OK");
@@ -147,6 +208,7 @@ public class PanelTest {
         var own=Music.class.getDeclaredField("personal"); own.setAccessible(true);
         var list=Music.class.getDeclaredField("queue"); list.setAccessible(true);
         own.setBoolean(music,true);
+        var cursor=Music.class.getDeclaredField("index"); cursor.setAccessible(true); cursor.setInt(music,0);
         list.set(music,List.of(song));
         music.audio.playing=true;
         music.lyricsHud.play(new Track(song.videoId(),song.title(),song.artist(),null,180000,false,()->155000));

@@ -88,7 +88,6 @@ public final class Cinematic {
             && !var0.isPaused()
             && var1.isAlive()
             && !var1.isSleeping()
-            && !var1.isPassenger()
             && !var1.isSpectator()
             && var0.getCameraEntity() == var1
             && !input(var1)
