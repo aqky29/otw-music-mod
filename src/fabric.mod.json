@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "otwmusic",
+  "version": "1.0.3",
+  "mixins": ["otwmusic.mixins.json"],
+  "name": "OTW Music",
+  "environment": "client",
+  "entrypoints": {"client":["otw.music.FabricMusic"]},
+  "depends":{"minecraft":">=26.3- <26.5-", "fabricloader":">=0.20.0","fabric-api":"*","java":">=25"}
+}

@@ -1,0 +1,7 @@
+*.jar
+__pycache__/
+logs/
+*.class
+*.secret
+.env*
+assets/otwmusic/font/air.ttf

@@ -1,0 +1,13 @@
+{
+  "key.category.otwmusic.main": "OTW Music",
+  "key.otwmusic.hud": "Show/hide song card and lyrics",
+  "key.otwmusic.panel": "Open music panel",
+  "key.otwmusic.previous": "Previous song",
+  "key.otwmusic.next": "Next song",
+  "key.otwmusic.pause": "Play/pause",
+  "key.otwmusic.earlier": "Lyrics 100 ms back",
+  "key.otwmusic.later": "Lyrics 100 ms ahead",
+  "key.otwmusic.postcard": "Take postcard",
+  "key.otwmusic.world": "3D lyrics on/off",
+  "key.otwmusic.editor": "Edit HUD position"
+}

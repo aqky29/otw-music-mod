@@ -1,0 +1,13 @@
+{
+  "key.category.otwmusic.main": "OTW Music",
+  "key.otwmusic.hud": "Tampilkan/sembunyikan kartu dan lirik",
+  "key.otwmusic.panel": "Buka panel musik",
+  "key.otwmusic.previous": "Lagu sebelumnya",
+  "key.otwmusic.next": "Lagu berikutnya",
+  "key.otwmusic.pause": "Putar/jeda",
+  "key.otwmusic.earlier": "Waktu lirik -100 ms",
+  "key.otwmusic.later": "Waktu lirik +100 ms",
+  "key.otwmusic.postcard": "Buat kartu pos",
+  "key.otwmusic.world": "Lirik 3D nyala/mati",
+  "key.otwmusic.editor": "Atur posisi HUD"
+}

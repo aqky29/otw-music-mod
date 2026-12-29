@@ -1,4 +1,4 @@
-# OTW Music v1.0.2 · Panorama
+# OTW Music v1.0.3 · Impor playlist
 
 Mod client untuk Minecraft Java 26.3 dan 26.4 dengan Java 25. Unduh **satu** JAR sesuai loader profil Minecraft yang kamu pakai.
 
@@ -8,6 +8,16 @@ Mod client untuk Minecraft Java 26.3 dan 26.4 dengan Java 25. Unduh **satu** JAR
 | NeoForge | [OTWMusic-NeoForge.jar](https://github.com/aqky29/otw-music-mod/releases/download/latest/OTWMusic-NeoForge.jar) | NeoForge 26.3.0.119 atau NeoForge 26.4.x sesuai versi game |
 
 Tutup game, ganti JAR OTW Music lama di folder `mods` profil yang dipakai, lalu buka Minecraft. Jangan pasang kedua JAR pada satu profil. Versi NeoForge berjalan tanpa Fabric API. Pengaturan dan playlist tersimpan di folder `config` masing-masing profil.
+
+## Impor playlist Spotify dan YouTube Music
+
+Di `/music`, klik **+** di samping **Playlist kamu**. Tempel tautan publik dari `open.spotify.com/playlist/…` atau `music.youtube.com/playlist?list=…`, lalu tekan **Impor**. Biarkan koneksi musik aktif sampai selesai. Daftar baru disimpan di perangkat dan dibuka otomatis jika formulir masih aktif. Nama yang sama mendapat akhiran angka.
+
+- Mod membaca hingga 100 lagu dari halaman pertama yang tersedia. Playlist privat, tautan pendek Spotify, dan daftar personal yang memerlukan login belum didukung.
+- Spotify memakai judul dan artis untuk mencari padanan di katalog OTW. Lagu yang tidak cocok dilewati dan versi yang dipilih bisa berbeda. YouTube Music memakai ID video langsung.
+- Angka hasil impor menghitung lagu yang terbaca dari halaman publik. Jumlahnya bisa lebih kecil daripada isi playlist asli. Impor tidak menyinkronkan perubahan berikutnya.
+
+[Kode sumber klien dan panduan build](src/)
 
 ## AFK Cinematic · Panorama
 

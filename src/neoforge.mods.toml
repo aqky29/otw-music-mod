@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[3,)"
+license="All Rights Reserved"
+[[mixins]]
+config="otwmusic.mixins.json"
+[[mods]]
+modId="otwmusic"
+version="@VERSION@"
+displayName="OTW Music"
+description="Client music player, synchronized lyrics, party and zones."
+[[dependencies.otwmusic]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.119,26.5)"
+side="CLIENT"
+[[dependencies.otwmusic]]
+modId="minecraft"
+type="required"
+versionRange="[26.3,26.5)"
+side="CLIENT"
