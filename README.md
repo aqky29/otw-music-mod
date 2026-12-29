@@ -1,4 +1,4 @@
-# OTW Music v1.0.1 · Quick Zone
+# OTW Music v1.0.2 · Panorama
 
 Mod client untuk Minecraft Java 26.3 dan 26.4 dengan Java 25. Unduh **satu** JAR sesuai loader profil Minecraft yang kamu pakai.
 
@@ -8,6 +8,14 @@ Mod client untuk Minecraft Java 26.3 dan 26.4 dengan Java 25. Unduh **satu** JAR
 | NeoForge | [OTWMusic-NeoForge.jar](https://github.com/aqky29/otw-music-mod/releases/download/latest/OTWMusic-NeoForge.jar) | NeoForge 26.3.0.119 atau NeoForge 26.4.x sesuai versi game |
 
 Tutup game, ganti JAR OTW Music lama di folder `mods` profil yang dipakai, lalu buka Minecraft. Jangan pasang kedua JAR pada satu profil. Versi NeoForge berjalan tanpa Fabric API. Pengaturan dan playlist tersimpan di folder `config` masing-masing profil.
+
+## AFK Cinematic · Panorama
+
+Buka `/music` → **Tampilan → Lainnya → AFK Cinematic**. Aktifkan **Lirik layar penuh saat diam** dan **Kamera otomatis**, lalu pilih **Panorama** di **Gaya kamera**. Klik **Preview 30 dtk** untuk mencoba. Jika belum ada lagu dengan lirik tersinkron, pratinjau memakai lirik contoh.
+
+- **Kamera jauh** — Kamera menjauh dari pemain dan menyusuri lanskap hingga 112 blok, tergantung jarak render dan chunk yang sudah tampil. Jika tidak ada jalur aman, kamera tetap di posisi biasa.
+- **Gerakan kamera** — Panorama memilih dari delapan gerakan dan menghindari tiga gerakan terakhir. Atur **Kecepatan kamera** dan **Durasi tiap sudut**, atau aktifkan **Ikuti dinamika musik** untuk menyesuaikan perpindahan sudut dengan lagu.
+- **Lirik 3D** — Lirik tersinkron tampil besar di dunia dengan font, warna, dan cahaya dari pengaturan lirik 3D. Saat terhalang blok, lirik mencari ruang lebih tinggi atau lebih dekat ke kamera. Jika ruangnya masih tertutup, lirik menunggu sampai ada tempat yang aman tanpa beralih ke teks 2D.
 
 ## Jadikan Zona
 
